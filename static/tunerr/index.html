@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tunerr: silence is overrated</title>
+<meta name="description" content="Tunerr is a calm ambient sound app for your Mac&#39;s menu bar, shaped by research to help you relax, focus and sleep. Coming soon to the Mac App Store.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tunerr: silence is overrated">
+<meta property="og:description" content="Tunerr is a calm ambient sound app for your Mac&#39;s menu bar, shaped by research to help you relax, focus and sleep. Coming soon to the Mac App Store.">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta property="og:image" content="https://www.oribi.sh/tunerr/images/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Tunerr app icon, with the words Tunerr and Silence is overrated.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #fffaf0;
+    --text: #2b2622;
+    --muted: #6b625a;
+    --rule: #e6dccb;
+    --link: #2e5c45;
+    --focus: #2c69ad;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* Hero values; the script sets them from the Purpose position. These are Relax. */
+    --s0: #654c64; --s1: #985e54; --s2: #de9f71;
+    --far: #cacfa1; --mid: #8ca675; --near: #5c705e;
+    --ink: #ffffff; --night: 0;
+    --pw: min(360px, calc(100vw - 64px));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171d33;
+      --text: #f4efe4;
+      --muted: #b4b2c2;
+      --rule: #2d3553;
+      --link: #ffd58a;
+      --focus: #ffd58a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.55 var(--sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--link); text-underline-offset: 0.15em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right)); }
+
+  /* Hero: the Purpose sky over paper-cut land, as on the iPhone Home */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: var(--ink);
+    padding-top: clamp(1.75rem, 5vh, 3rem);
+    text-align: center;
+  }
+  .hero :focus-visible { outline-color: #fff; }
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(var(--s0) 0%, var(--s1) 52%, var(--s2) 74%);
+  }
+  .stars { position: absolute; left: 0; top: 0; width: 100%; height: 60%; opacity: calc(var(--night) * 0.8); }
+  .sun { position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; pointer-events: none; }
+  .hills { position: absolute; left: 0; bottom: -1px; width: 100%; height: 200px; }
+  .hills path:not(.paper) { filter: drop-shadow(0 -3px 3px rgba(45, 28, 12, 0.3)); }
+  .hero > :not(.sky, .stars, .sun, .hills, .life) { position: relative; }
+  /* Living details of each Purpose's Scene, from the app's art: they crossfade with the sky. */
+  .life { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+  .life > g { transition: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sway { --a: 1.6deg; animation: sway 3.49s ease-in-out infinite alternate; }
+    @keyframes sway { from { transform: rotate(calc(-1 * var(--a))); } to { transform: rotate(var(--a)); } }
+    .fall { animation: fall 3.125s linear infinite; }
+    @keyframes fall { to { transform: translate(var(--dx), var(--dy)); } }
+    .cross { animation: cross 70s linear infinite; }
+    @keyframes cross {
+      0% { transform: translateX(var(--from)); opacity: 0; }
+      4% { opacity: 1; } 66% { opacity: 1; }
+      70%, 100% { transform: translateX(var(--to)); opacity: 0; }
+    }
+    .ev.on[data-event="hop"] { animation: hop 1.2s ease-in-out; }
+    .ev.on.sleep[data-event="nod"] { animation: nod 2.1s ease-in-out; }
+    @keyframes hop { 50% { transform: translateY(-6px); } }
+    @keyframes nod { 50% { transform: rotate(2deg); } }
+    .stars circle:nth-child(3n+1) { animation: twinkle 4.6s ease-in-out infinite alternate; }
+    .stars circle:nth-child(3n+2) { animation: twinkle 6.2s ease-in-out -2s infinite alternate; }
+    @keyframes twinkle { to { opacity: 0.35; } }
+  }
+  .hero.still .life *, .hero.still .stars circle { animation-play-state: paused !important; }
+  .ink { text-shadow: 0 1px 9px rgba(0, 0, 0, 0.17), 0 0 18px rgba(20, 18, 40, 0.18); }
+
+  h1 { font: 600 clamp(2.4rem, 7vw, 3.5rem)/1.05 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  .pitch { font: 600 clamp(1.45rem, 4vw, 2rem)/1.2 var(--serif); margin: 0.4rem 0 1.1rem; letter-spacing: -0.005em; }
+  .soon {
+    display: inline-block; margin: 0; padding: 0.3rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); font-size: 0.9rem; font-weight: 600;
+  }
+
+  .words { height: 4rem; margin-top: clamp(1.25rem, 4vh, 2.25rem); }
+  .word {
+    position: absolute; left: 50%; top: 0;
+    font: 600 clamp(2.5rem, 7vw, 3.1rem)/1.2 var(--serif); letter-spacing: -0.01em;
+    color: inherit; background: none; border: 0; padding: 0 0.5rem; cursor: pointer;
+    transform-origin: 50% 70%; white-space: nowrap; will-change: transform;
+  }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+  .arrow {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.16); color: inherit; display: grid; place-items: center;
+  }
+  .arrow:hover { background: rgba(255, 255, 255, 0.28); }
+  .arrow:disabled { opacity: 0.35; cursor: default; }
+  .arrow svg { width: 14px; height: 14px; }
+  .dots { display: flex; }
+  .dot { width: 1.75rem; height: 2.25rem; border: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.4; transition: opacity 0.2s; }
+  .dot[aria-current="true"]::before { opacity: 1; }
+  .dot { color: inherit; }
+
+  .track {
+    display: flex; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-top: clamp(3.5rem, 9vh, 5rem);
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  @media (prefers-reduced-motion: no-preference) { .track { scroll-behavior: smooth; } }
+  .page {
+    flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always;
+    display: flex; flex-direction: column; align-items: center; padding: 0 1rem 40px;
+  }
+  .page[hidden] { display: none; }
+  .page img {
+    display: block; width: var(--pw); height: auto; aspect-ratio: 312 / 222; border-radius: 11px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 14px 36px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Below the hero */
+  main { padding: 1.5rem 0 0; }
+  .features { list-style: none; padding: 0; margin: 0 0 2.25rem; display: grid; gap: 0.7rem; }
+  .features li { display: flex; align-items: center; gap: 0.8rem; }
+  .features svg { flex: none; width: 28px; height: 28px; color: var(--link); }
+  .features b { font-weight: 600; }
+  h2 { font: 600 1.6rem/1.2 var(--serif); margin: 0 0 0.5rem; }
+  details { border-top: 1px solid var(--rule); }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; padding: 0.7rem 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+  details[open] summary::after { content: "\2212"; }
+  details p { margin: 0 0 0.85rem; color: var(--muted); max-width: 60ch; }
+  .more { margin: 1rem 0 0; }
+  footer { margin-top: 2.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+  footer .privacy { margin-bottom: 0.9rem; }
+  footer .privacy p { margin: 0; }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="sky"></div>
+  <svg class="stars" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <g fill="#f4efe4">
+      <circle cx="6" cy="10" r=".22"/><circle cx="14" cy="27" r=".18"/><circle cx="23" cy="6" r=".25"/>
+      <circle cx="28" cy="38" r=".18"/><circle cx="76" cy="9" r=".22"/><circle cx="84" cy="30" r=".18"/>
+      <circle cx="9" cy="48" r=".18"/><circle cx="4" cy="20" r=".2"/><circle cx="92" cy="5" r=".18"/>
+      <circle cx="62" cy="47" r=".18"/><circle cx="96" cy="44" r=".2"/><circle cx="88" cy="17" r=".23"/>
+    </g>
+  </svg>
+  <svg class="sun" id="sun" viewBox="-260 -260 520 520" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="halo"><stop offset="0" class="b"/><stop offset="1" class="b" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glow" gradientUnits="userSpaceOnUse" r="80">
+        <stop offset=".46" class="b" stop-opacity=".85"/><stop offset=".56" class="b" stop-opacity=".45"/><stop offset="1" class="b" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="cut"><circle r="37" fill="#fff"/><circle cx="22" cy="-10" r="37" fill="#000"/></mask>
+      <filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+    <g id="sunBody">
+      <circle id="sHalo" r="260" fill="url(#halo)"/>
+      <circle id="sGlow" r="80" fill="url(#glow)"/>
+      <circle id="sMoonGlow" r="37" mask="url(#cut)" filter="url(#soft)"/>
+      <circle id="sDisc" r="37"/>
+      <circle id="sMoon" r="37" mask="url(#cut)"/>
+    </g>
+  </svg>
+  <svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path id="farRidge" fill="var(--far)" d="M0 44C200 22 380 14 600 30S980 62 1180 40S1360 16 1440 22V200H0Z"/>
+  </svg>
+  <svg class="life" id="lifeBack" aria-hidden="true" focusable="false"></svg>
+  <svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path fill="var(--mid)" d="M0 76C240 58 450 60 690 74S1080 92 1280 72S1410 62 1440 64V200H0Z"/>
+    <path fill="var(--near)" d="M0 112C260 98 520 100 780 110S1180 120 1440 102V200H0Z"/>
+    <path class="paper" fill="var(--bg)" d="M0 186C260 176 520 180 780 186S1180 190 1440 178V200H0Z"/>
+  </svg>
+  <svg class="life" id="lifeFront" aria-hidden="true" focusable="false"></svg>
+
+  <h1 class="ink">Tunerr</h1>
+  <p class="pitch ink">Silence is overrated.</p>
+  <p class="soon">Coming soon to the Mac App Store</p>
+
+  <div class="words" id="words" role="group" aria-label="Purpose">
+    <button class="word ink" type="button" data-i="0">Relax</button>
+    <button class="word ink" type="button" data-i="1">Focus</button>
+    <button class="word ink" type="button" data-i="2">Sleep</button>
+  </div>
+  <div class="controls">
+    <button class="arrow" type="button" id="prev" aria-label="Previous Purpose">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dots">
+      <button class="dot" type="button" data-i="0" aria-label="Relax"></button>
+      <button class="dot" type="button" data-i="1" aria-label="Focus"></button>
+      <button class="dot" type="button" data-i="2" aria-label="Sleep"></button>
+    </div>
+    <button class="arrow" type="button" id="next" aria-label="Next Purpose">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="track" id="track" tabindex="0" role="region" aria-label="Purposes, use the arrow keys to change">
+    <section class="page" aria-label="Relax">
+      <img src="images/menu-relax.jpg" srcset="images/menu-relax.jpg 312w, images/menu-relax@2x.jpg 624w" sizes="(min-width: 424px) 360px, calc(100vw - 64px)" width="312" height="222"
+        alt="The Tunerr menu playing Forest in Relax: green paper hills under a dusk sky with a low sun.">
+    </section>
+    <section class="page" aria-label="Focus">
+      <img src="images/menu-focus.jpg" srcset="images/menu-focus.jpg 312w, images/menu-focus@2x.jpg 624w" sizes="(min-width: 424px) 360px, calc(100vw - 64px)" width="312" height="222" loading="lazy"
+        alt="The Tunerr menu playing Rain storm in Focus: blue paper land under a clear sky with light rain.">
+    </section>
+    <section class="page" aria-label="Sleep">
+      <img src="images/menu-sleep.jpg" srcset="images/menu-sleep.jpg 312w, images/menu-sleep@2x.jpg 624w" sizes="(min-width: 424px) 360px, calc(100vw - 64px)" width="312" height="222" loading="lazy"
+        alt="The Tunerr menu playing Night meadow in Sleep under a crescent moon, with 45 minutes left on the sleep timer.">
+    </section>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <ul class="features">
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16C9 15 6.5 11.5 7 6c5 .5 8 3.5 7 10Z"/><path d="M14 16c.5-4 3-6.5 7-7-.3 4.5-3 7-7 7Z"/><path d="M3 22c2.5-2 5-2 7.5 0s5 2 7.5 0 5-2 7 0"/></g></svg>
+        <span><b>Shaped by research.</b> The three Purposes come from studies on sound, rest and focus.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="17" cy="11" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 22c5-5 9-6 13-4s6 2 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span><b>Pick a Scene.</b> Forest, rain, lo-fi, brown noise and more.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h20M4 14h20M4 20h20"/></g><g fill="currentColor"><circle cx="10" cy="8" r="2.6"/><circle cx="18" cy="14" r="2.6"/><circle cx="8" cy="20" r="2.6"/></g></svg>
+        <span><b>Tune each sound.</b> One slider per sound, or Remix.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="15" r="9"/><path d="M14 10v5l3 2M11 3h6"/></g></svg>
+        <span><b>Sleep timer.</b> The sound winds down, then stops.</span>
+      </li>
+    </ul>
+
+    <section id="support" aria-labelledby="help-title">
+      <h2 id="help-title">Help</h2>
+      <details>
+        <summary>A Scene is missing from the list</summary>
+        <p>Each Purpose shows only the Scenes that suit it. The line under the list names the rest. Point at it to see why.</p>
+      </details>
+      <details>
+        <summary>Tunerr gets quieter on its own</summary>
+        <p>It turns down while another app plays sound. To stop that, right-click the icon, open Settings and set Other audio to Play alongside.</p>
+      </details>
+      <details>
+        <summary>The sound stopped</summary>
+        <p>Tunerr pauses when your Mac sleeps, when headphones disconnect and when a sleep timer ends. Press play to start again.</p>
+      </details>
+      <p class="more">Something else? <a href="https://github.com/oribarilan/tunerr-support/issues/new">Open an issue on GitHub</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap privacy" id="privacy">
+    <p>Tunerr collects nothing and makes no network connections.</p>
+    <a href="privacy.html">Read the privacy policy</a>
+  </div>
+  <div class="wrap">
+    <span>Recordings from Freesound</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Purpose colours from the app (PurposeSky, SceneArt.paper). Land: Forest, Rain storm and Night meadow.
+  // Sun angles: the app uses 155, 90 and 28; Focus sits at 118 here so its sun clears the centred words.
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const P = [
+    { sky: ["#654c64", "#985e54", "#de9f71"], land: ["#cacfa1", "#8ca675", "#5c705e"], body: "#ffd58a", ink: "#ffffff", night: 0, glow: 0.25, angle: 160 },
+    { sky: ["#1f5aa6", "#2c69ad", "#3a76b6"], land: ["#aab9c9", "#60758f", "#37414e"], body: "#fff4cf", ink: "#ffffff", night: 0, glow: 0.25, angle: 118 },
+    { sky: ["#0c0f1f", "#181e42", "#2c3461"], land: ["#73797b", "#484e54", "#393a3c"], body: "#e9edff", ink: "#f4efe4", night: 1, glow: 1, angle: 32 },
+  ].map(p => ({ ...p, sky: p.sky.map(hex), land: p.land.map(hex), body: hex(p.body), ink: hex(p.ink) }));
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixC = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+  const css = c => `rgb(${c.map(Math.round).join(" ")})`;
+  const mixState = (a, b, t) => ({
+    sky: a.sky.map((c, i) => mixC(c, b.sky[i], t)),
+    land: a.land.map((c, i) => mixC(c, b.land[i], t)),
+    body: mixC(a.body, b.body, t), ink: mixC(a.ink, b.ink, t),
+    night: lerp(a.night, b.night, t), glow: lerp(a.glow, b.glow, t), angle: lerp(a.angle, b.angle, t),
+  });
+  // The Purposes loop: the track is Sleep' | Relax Focus Sleep | Relax', and a settled scroll on a copy jumps to the
+  // real page, which looks the same. Positions count Relax as 0, so the track runs from -1 to 3.
+  const realPages = [...document.querySelectorAll(".page")];
+  const copy = (pg) => { const c = pg.cloneNode(true); c.inert = true; c.setAttribute("aria-hidden", "true"); c.querySelector("img").loading = "eager"; return c; };
+  document.querySelector("#track").prepend(copy(realPages[2]));
+  document.querySelector("#track").append(copy(realPages[0]));
+  const wrap3 = p => ((p % 3) + 3) % 3;
+  const stateAt = p => {
+    const u = wrap3(p), i = Math.floor(u) % 3;
+    // From Sleep on to Relax the moon sets on the right and the sun comes back up on the left.
+    const next = i === 2 ? { ...P[0], angle: P[0].angle - 360 } : P[i + 1];
+    return mixState(P[i], next, u - i);
+  };
+
+  const $ = s => document.querySelector(s);
+  const hero = $("#hero"), track = $("#track"), sun = $("#sun");
+  const words = [...document.querySelectorAll(".word")];
+  const dots = [...document.querySelectorAll(".dot")];
+  const pages = realPages, trackPages = [...document.querySelectorAll(".page")];
+  const stops = [...sun.querySelectorAll("stop")];
+  const disc = $("#sDisc"), moon = $("#sMoon"), moonGlow = $("#sMoonGlow"), halo = $("#sHalo"), glow = $("#sGlow");
+  const rm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // The sun rides half an ellipse across the hero, as PaperGeometry.Arc does, and stays in the sky above the panel.
+  function sunPlace(angle) {
+    const W = hero.clientWidth, H = hero.clientHeight;
+    const nav = $(".controls").getBoundingClientRect(), top = hero.getBoundingClientRect().top;
+    const panel = pages[0].querySelector("img").getBoundingClientRect();
+    const r = W < 600 ? 22 : 30;
+    const yTop = nav.bottom - top + r + 14, cy = H - 110;
+    const ry = (cy - yTop) / Math.sin(118 * Math.PI / 180), rx = Math.min(W * 0.42, 560);
+    const a = angle * Math.PI / 180;
+    const x = W / 2 + Math.cos(a) * rx;
+    let y = cy - Math.sin(a) * ry;
+    // Where the panel would cover it, the sun stays just above the panel's top. Below the horizon it stays down.
+    if (y < cy && Math.abs(x - W / 2) < panel.width / 2 + r) y = Math.min(y, panel.top - top - r * 0.5);
+    return { x, y, scale: r / 37 };
+  }
+
+  // The living details: Forest's pines and birds for Relax, Rain storm's rain for Focus, Night meadow's owl for Sleep.
+  // Shapes, colours and timings come from the Scene files and DetailAnimation. Each set's opacity is its Purpose's share
+  // of the sky blend, so mid-swipe both sets show in part.
+  const ART = {"trees":{"box":[-25,-46,55,46],"size":1.6,"cut":true,"layer":1,"parts":[["M-13.2 20L-13.2 -5.5L-10.8 -5.5L-10.8 20ZM-12 -46C-11 -36.9 -8.4 -28.2 -5.5 -25.8Q-8.7 -29.8 -12 -27.8Q-15.2 -29.8 -18.5 -25.8C-15.6 -28.2 -13 -36.9 -12 -46ZM-12 -35C-10.4 -25.4 -6.6 -16.3 -2.1 -13.8Q-7.1 -18 -12 -15.9Q-16.9 -18 -21.9 -13.8C-17.4 -16.3 -13.6 -25.4 -12 -35ZM-12 -24.8C-9.9 -15.1 -4.8 -5.8 1 -3.2Q-5.5 -7.5 -12 -5.4Q-18.5 -7.5 -25 -3.2C-19.1 -5.8 -14.1 -15.1 -12 -24.8Z","#8ca675"],["M5.55 19.97L6.1 -4.32L8.1 -4.28L7.55 20.02ZM7.82 -35.99C8.56 -28.87 10.5 -22.03 12.96 -20.07Q10.33 -23.23 7.49 -21.69Q4.83 -23.36 1.96 -20.32C4.5 -22.16 6.76 -28.91 7.82 -35.99ZM7.62 -27.39C8.75 -19.87 11.89 -12.69 15.64 -10.61Q11.52 -14 7.28 -12.5Q3.12 -14.19 -1.15 -10.99C2.69 -12.9 6.15 -19.92 7.62 -27.39ZM7.44 -19.4C9.07 -11.76 13.2 -4.46 18.05 -2.25Q12.63 -5.77 7.1 -4.2Q1.64 -6.02 -3.94 -2.75C1.01 -4.74 5.47 -11.84 7.44 -19.4Z","#8ca675"],["M20.3 20L20.18 -3.1L21.78 -3.1L21.9 20ZM20.86 -26C21.59 -20.9 23.22 -15.91 25.22 -14.62Q23.01 -16.81 20.92 -15.7Q18.81 -16.79 16.72 -14.58C18.62 -15.89 20.19 -20.9 20.86 -26ZM20.9 -19.8C21.92 -14.41 24.55 -9.22 27.46 -7.83Q24.15 -10.22 20.95 -9Q17.75 -10.18 14.46 -7.77C17.35 -9.18 19.92 -14.39 20.9 -19.8ZM20.93 -14C22.36 -8.51 25.68 -3.32 29.49 -1.84Q25.28 -4.32 20.98 -3Q16.78 -4.28 12.49 -1.76C16.28 -3.28 19.56 -8.49 20.93 -14Z","#8ca675"]]},"birds":{"box":[-26,-12,52,20],"size":2.1,"cut":false,"layer":2,"parts":[["M-15 4.7Q-16.6 2.7 -18.1 3Q-19.7 3.3 -21.2 3.9Q-19.5 3.9 -18 3.8Q-16.5 3.8 -15 5.7Q-13.5 3.8 -12 3.8Q-10.5 3.9 -8.8 3.9Q-10.3 3.3 -11.9 3Q-13.4 2.7 -15 4.7Z","#5c705e"],["M1 -6.4Q-1.1 -9 -3.1 -8.7Q-5.2 -8.3 -7.2 -7.5Q-4.9 -7.4 -2.9 -7.6Q-1 -7.6 1 -5.1Q3 -7.6 4.9 -7.6Q6.9 -7.4 9.2 -7.5Q7.2 -8.3 5.1 -8.7Q3.1 -9 1 -6.4Z","#5c705e"],["M16 0.7Q14.6 -0.9 13.4 -0.7Q12 -0.5 10.8 0.1Q12.3 0.1 13.5 0Q14.8 0 16 1.6Q17.2 0 18.5 0Q19.7 0.1 21.2 0.1Q20 -0.5 18.6 -0.7Q17.4 -0.9 16 0.7Z","#5c705e"]]},"rain":{"box":[-84,-84,168,168],"size":2.5,"cut":false,"layer":0,"parts":[["M-36 -31.4L-43.38 -4.07L-50.25 23.4L-42.89 -3.95ZM65.67 -59.04L56.83 -26.04L48.48 7.07L57.32 -25.92ZM-59.67 -31.1L-65.23 -10.72L-70.31 9.79L-64.75 -10.58ZM94.43 -42.05L88.91 -21.82L83.88 -1.46L89.39 -21.69ZM11.63 -71.85L3.28 -40.77L-4.57 -9.56L3.76 -40.64ZM32.37 -4.72L25 22.6L18.13 50.03L25.5 22.71ZM-42.4 -94.95L-50.99 -62.97L-59.07 -30.86L-50.5 -62.83ZM95.47 -90.82L88.55 -65.2L82.12 -39.45L89.04 -65.08Z","#e8ebed80"],["M67.59 -9.74L60.01 18.4L52.92 46.65L60.5 18.51ZM62.46 -94.82L54.82 -66.43L47.68 -37.92L55.31 -66.31ZM42.86 -39.43L35.33 -11.49L28.29 16.58L35.82 -11.36ZM-4.2 -108.71L-10.32 -86.15L-15.96 -63.45L-9.83 -86.03ZM83.19 -16.26L76.41 8.84L70.11 34.07L76.89 8.97ZM68.68 -56.9L61.82 -31.53L55.46 -6.06L62.31 -31.42Z","#e8ebed4f"],["M9.37 23.15L2.08 50.18L-4.72 77.33L2.57 50.3Z","#e8ebed26"]]},"owl":{"box":[-26,-48,50,48],"size":1.5,"cut":true,"layer":1,"parts":[["M2.8 20Q2.5 -11 0.8 -42Q-0.9 -11 -2.8 20ZM1.2 -10.9Q-8.9 -20.9 -16 -33Q-10.4 -19.8 -1.2 -9.1ZM-8.2 -22.3Q-13.4 -24.3 -19 -25Q-13.6 -23.5 -8.6 -20.9ZM1.1 -17.9Q7.9 -24.5 16 -29Q7 -25.8 -0.3 -20.1ZM9.2 -24.5Q11.4 -32 12 -40Q10.7 -32.2 8 -24.7ZM1.2 -33.2Q-2 -38.5 -4.6 -44Q-2.6 -38.2 0.2 -32.8Z","#484e54"],["M6.64 -41.65L8.85 -39.78Q11.4 -40.46 13.95 -39.78L16.16 -41.65Q16.5 -39.1 16.33 -37.06C16.5 -33.32 15.48 -30.26 13.44 -28.05L12.34 -24.14L10.47 -24.14L9.36 -28.05C7.32 -30.26 6.3 -33.32 6.47 -37.06Q6.3 -39.1 6.64 -41.65Z","#484e54"]]}};
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+  const RIM = "rgba(255,250,240,0.38)";
+  const back = $("#lifeBack"), front = $("#lifeFront");
+  let sets = [], uid = 0;
+  const farPath = document.querySelector("#farRidge");
+  // The far ridge's height at a hero x, in hero pixels: the hills SVG is 200 px tall and stretched to the width.
+  function ridgeY(x) {
+    const W = hero.clientWidth, H = hero.clientHeight, target = x / W * 1440;
+    let lo = 0, hi = farPath.getTotalLength() * 0.5, pt;
+    for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; pt = farPath.getPointAtLength(mid); if (pt.x < target) lo = mid; else hi = mid; }
+    return H + 1 - 200 + pt.y;
+  }
+  function shape(parent, d, size, shadow) {
+    const defs = el("defs", {}, parent);
+    const f = el("filter", { id: `lf${++uid}`, x: "-30%", y: "-30%", width: "160%", height: "160%" }, defs);
+    el("feDropShadow", { dx: 0, dy: shadow[0], stdDeviation: shadow[1], "flood-color": "rgb(45,28,12)", "flood-opacity": shadow[2] }, f);
+    const g = el("g", { filter: `url(#${f.id})` }, parent);
+    const s = el("g", { transform: `scale(${size.toFixed(3)})` }, g);
+    if (d.cut) d.parts.forEach(([path]) => el("path", { d: path, fill: "none", stroke: RIM, "stroke-width": 2.4, "stroke-linejoin": "round" }, s));
+    d.parts.forEach(([path, fill, eo]) => el("path", { d: path, fill, "fill-rule": eo ? "evenodd" : "nonzero" }, s));
+    return s;
+  }
+  function buildLife() {
+    const W = hero.clientWidth, H = hero.clientHeight;
+    [back, front].forEach(svg => { svg.textContent = ""; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); });
+    const narrow = W < 600, k = narrow ? 0.62 : 0.78;
+    const top = $(".controls").getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+    const relax = el("g", {}, back), focus = el("g", {}, front), sleep = el("g", {}, back);
+    // Relax: a stand of three pines on the far hill, swaying from their base, and birds that cross now and then.
+    // On a wide screen the pines stand left of the panel, where neither panel covers them mid-swipe.
+    const tx = narrow ? W * 0.9 : W / 2 - pages[0].querySelector("img").offsetWidth / 2 - 45;
+    const trees = el("g", { transform: `translate(${tx.toFixed(1)} ${(ridgeY(tx) + 6).toFixed(1)})` }, relax);
+    const sway = el("g", { class: "sway" }, trees);
+    sway.style.animationDelay = `${-(0.89 * 7) % 7}s`;
+    shape(sway, ART.trees, ART.trees.size * k, [-4, 1.75, 0.32]);
+    const by = top + (ridgeY(W * 0.6) - top) * 0.42, bx = W * 0.6;
+    const flock = el("g", { transform: `translate(${bx.toFixed(1)} ${by.toFixed(1)})` }, relax);
+    const cross = el("g", { class: "cross" }, flock);
+    cross.style.setProperty("--from", `${(-bx - 120).toFixed(0)}px`);
+    cross.style.setProperty("--to", `${(W - bx + 120).toFixed(0)}px`);
+    cross.style.animationDelay = "-8s";
+    const hop = el("g", { class: "ev", "data-event": "hop" }, cross);
+    shape(hop, ART.birds, 1.6 * k, [-2, 1, 0.34]);
+    // Focus: sparse slanting rain over the sky and hills, kept below the Purpose words and fading in at its top.
+    const tile = ART.rain.box[2] * ART.rain.size * k, h = ART.rain.box[3];
+    const fade = el("linearGradient", { id: `lg${++uid}`, gradientUnits: "userSpaceOnUse", x1: 0, y1: top, x2: 0, y2: top + 120 }, front);
+    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0 }, fade); el("stop", { offset: 1, "stop-color": "#fff" }, fade);
+    const mask = el("mask", { id: `lm${++uid}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, front);
+    el("rect", { x: 0, y: 0, width: W, height: H, fill: `url(#${fade.id})` }, mask);
+    const rain = el("g", { mask: `url(#${mask.id})`, opacity: 0.75 }, focus);
+    for (let y = top + tile / 2 - 40; y - tile / 2 < H; y += tile) {
+      for (let x = tile / 2 - (tile - (W % tile)) / 2; x - tile / 2 < W; x += tile) {
+        const cell = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(ART.rain.size * k).toFixed(3)})` }, rain);
+        const clip = el("clipPath", { id: `lc${++uid}` }, cell);
+        el("rect", { x: ART.rain.box[0], y: ART.rain.box[1], width: ART.rain.box[2], height: h }, clip);
+        const inner = el("g", { "clip-path": `url(#${clip.id})` }, cell);
+        const fall = el("g", { class: "fall" }, inner);
+        fall.style.setProperty("--dx", `${-0.26 * h}px`); fall.style.setProperty("--dy", `${h}px`);
+        [0, -1].forEach(c => {
+          const copy = el("g", { transform: `translate(${-0.26 * h * c} ${h * c})` }, fall);
+          ART.rain.parts.forEach(([path, fill]) => el("path", { d: path, fill }, copy));
+        });
+      }
+    }
+    // Sleep: the owl in its bare tree on the far hill, nodding now and then, dimmed as at night.
+    const ox = narrow ? W * 0.06 : W * 0.73;
+    const owl = el("g", { transform: `translate(${ox.toFixed(1)} ${(ridgeY(ox) + 6).toFixed(1)})`, opacity: 0.8 }, sleep);
+    const nod = el("g", { class: "ev sleep", "data-event": "nod" }, owl);
+    shape(nod, ART.owl, ART.owl.size * k, [-4, 1.75, 0.32]);
+    sets = [relax, focus, sleep];
+  }
+  function setLife(w) {
+    sets.forEach((g, i) => {
+      g.setAttribute("opacity", w[i].toFixed(3));
+      g.style.visibility = w[i] > 0.001 ? "visible" : "hidden";
+    });
+    life.weights = w;
+  }
+  const life = { weights: [1, 0, 0] };
+  const weightsAt = p => {
+    const u = wrap3(p);
+    const near = k => { const d = Math.abs(u - k); return Math.max(0, 1 - Math.min(d, 3 - d)); };
+    return [near(0), near(1), near(2)];
+  };
+
+  function paint(s, sunAt, sunOpacity) {
+    const st = hero.style;
+    s.sky.forEach((c, i) => st.setProperty(`--s${i}`, css(c)));
+    ["--far", "--mid", "--near"].forEach((v, i) => st.setProperty(v, css(s.land[i])));
+    st.setProperty("--ink", css(s.ink));
+    st.setProperty("--night", s.night.toFixed(3));
+    const body = css(s.body);
+    stops.forEach(e => e.setAttribute("stop-color", body));
+    [disc, moon, moonGlow].forEach(e => e.setAttribute("fill", body));
+    halo.setAttribute("opacity", ((0.42 - s.night * 0.3) * s.glow).toFixed(3));
+    glow.setAttribute("opacity", ((1 - s.night) * s.glow).toFixed(3));
+    disc.setAttribute("opacity", (1 - s.night).toFixed(3));
+    moon.setAttribute("opacity", s.night.toFixed(3));
+    moonGlow.setAttribute("opacity", (s.night * 0.7).toFixed(3));
+    const at = sunPlace(sunAt);
+    sun.style.transform = `translate(${at.x}px, ${at.y}px) scale(${at.scale})`;
+    sun.style.opacity = sunOpacity;
+  }
+
+  // A word's place: 0 in the middle, 1 the next Purpose to the right (ListenLayout.word).
+  function placeWords(center, fade = 1) {
+    const spacing = Math.min(hero.clientWidth * 0.31, 170);
+    words.forEach((w, i) => {
+      // Places wrap: at Relax, Sleep stands to the left and Focus to the right.
+      const place = wrap3(i - center + 1.5) - 1.5, away = Math.min(1, Math.abs(place));
+      const opacity = Math.abs(place) > 1.25 ? 0 : 1 - 0.45 * away;
+      w.style.transform = `translateX(calc(-50% + ${place * spacing}px)) scale(${1 - 0.62 * away})`;
+      w.style.opacity = opacity * fade;
+      w.style.visibility = opacity * fade > 0.01 ? "visible" : "hidden";
+    });
+  }
+
+  let current = -1;
+  function setCurrent(i) {
+    if (i === current) return;
+    current = i;
+    dots.forEach((d, j) => d.setAttribute("aria-current", j === i));
+    words.forEach((w, j) => w.setAttribute("aria-pressed", j === i));
+    pages.forEach((p, j) => p.inert = j !== i);
+  }
+
+  // Reduce Motion: nothing slides; the colours crossfade over 0.2 s and the sun fades to its new place.
+  let tween = { from: 0, to: 0, start: -Infinity };
+  function renderReduced(now) {
+    const t = Math.min(1, (now - tween.start) / 200);
+    const a = P[tween.from], b = P[tween.to];
+    paint(mixState(a, b, t), (t < 0.5 ? a : b).angle, Math.abs(1 - 2 * t));
+    const w = [0, 0, 0]; w[tween.from] += 1 - t; w[tween.to] += t;
+    setLife(w);
+    placeWords(t < 0.5 ? tween.from : tween.to, Math.abs(1 - 2 * t) * 0.999 + 0.001);
+    if (t < 1) requestAnimationFrame(renderReduced);
+  }
+
+  const position = () => track.scrollLeft / track.clientWidth - 1;
+  let frame = 0;
+  function render() {
+    frame = 0;
+    const p = position();
+    setCurrent(Math.round(wrap3(p)) % 3);
+    placePages(p);
+    if (rm.matches) {
+      const target = Math.round(wrap3(p)) % 3;
+      if (target !== tween.to) {
+        tween = { from: tween.to, to: target, start: performance.now() };
+        requestAnimationFrame(renderReduced);
+      }
+      return;
+    }
+    const s = stateAt(p);
+    paint(s, s.angle, 1);
+    setLife(weightsAt(p));
+    placeWords(wrap3(p));
+  }
+
+  // On a wide screen a page's panel and caption travel only far enough to leave the hero, so both show mid-swipe.
+  // With Reduce Motion they stay in place and crossfade, as Home's pages do.
+  function placePages(p) {
+    const W = track.clientWidth, panel = pages[0].querySelector("img").offsetWidth;
+    const travel = rm.matches ? 0 : Math.min(W, W / 2 + panel / 2 + 48);
+    // Only the panel moves: the page boxes stay put, so scroll-snap still lands on whole pages.
+    trackPages.forEach((pg, i) => {
+      const d = i - 1 - p, img = pg.querySelector("img");
+      img.style.transform = `translateX(${(d * travel - d * W).toFixed(1)}px)`;
+      img.style.opacity = rm.matches ? Math.max(0, 1 - Math.abs(d)).toFixed(3) : "";
+    });
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
+
+  // Moves the track to track index `index` (0 is the Sleep copy, 4 the Relax copy).
+  const scrollToIndex = (index) => {
+    track.scrollTo({ left: index * track.clientWidth, behavior: rm.matches ? "instant" : "smooth" });
+  };
+  // Standing on a copy, jump to its real page at once: snapping and smooth scrolling are off for that one frame.
+  function leaveCopy() {
+    const W = track.clientWidth, index = Math.round(track.scrollLeft / W);
+    if (Math.abs(track.scrollLeft / W - index) > 0.01 || (index !== 0 && index !== 4)) return index;
+    const real = index === 0 ? 3 : 1;
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = real * W;
+    requestAnimationFrame(() => { track.style.scrollSnapType = ""; track.style.scrollBehavior = ""; });
+    render();
+    return real;
+  }
+  // One step left or right, from where the track stands; it may run onto a copy and loop from there.
+  function goBy(step) {
+    let index = Math.round(track.scrollLeft / track.clientWidth);
+    if (index === 0 || index === 4) index = leaveCopy();
+    scrollToIndex(Math.min(4, Math.max(0, index + step)));
+  }
+  // A dot or word: the nearest page of that Purpose, a copy included, so Relax to Sleep goes one step left.
+  function goTo(k) {
+    const index = track.scrollLeft / track.clientWidth;
+    const options = [k + 1, k === 0 ? 4 : k === 2 ? 0 : -9];
+    scrollToIndex(options.reduce((a, b) => (Math.abs(b - index) < Math.abs(a - index) ? b : a)));
+  }
+  // Only after scrolling has fully stopped, never during momentum, so iOS Safari does not stutter.
+  if ("onscrollend" in window) track.addEventListener("scrollend", leaveCopy);
+  else { let quiet = 0; track.addEventListener("scroll", () => { clearTimeout(quiet); quiet = setTimeout(leaveCopy, 150); }, { passive: true }); }
+
+  track.addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", () => {
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = (current + 1) * track.clientWidth;
+    track.style.scrollBehavior = "";
+    tween.start = -Infinity;
+    buildLife();
+    render();
+    if (rm.matches) renderReduced(performance.now());
+  });
+  [...words, ...dots].forEach(b => b.addEventListener("click", () => goTo(+b.dataset.i)));
+  $("#prev").addEventListener("click", () => goBy(-1));
+  $("#next").addEventListener("click", () => goBy(1));
+  hero.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    goBy(e.key === "ArrowRight" ? 1 : -1);
+  });
+  // Auto-advance every 5 s until the first touch, scroll, click or key in the hero. It waits while the tab is hidden
+  // or the hero is off screen, and never runs with Reduce Motion.
+  let auto = true, onScreen = true, timer = 0;
+  function plan() {
+    hero.classList.toggle("still", !onScreen || document.hidden);
+    clearTimeout(timer);
+    if (auto && onScreen && !document.hidden && !rm.matches) timer = setTimeout(advance, 5000);
+  }
+  function advance() {
+    goBy(1);
+    plan();
+  }
+  const stop = () => { auto = false; clearTimeout(timer); };
+  ["pointerdown", "touchstart", "wheel", "keydown"].forEach(t => hero.addEventListener(t, stop, { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", plan);
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; plan(); }).observe(hero);
+
+  rm.addEventListener("change", () => {
+    plan(); tween = { from: current, to: current, start: -Infinity }; render(); renderReduced(performance.now()); });
+
+  track.style.scrollBehavior = "auto";
+  track.scrollLeft = track.clientWidth;
+  track.style.scrollBehavior = "";
+  buildLife();
+  render();
+  // A bird hops or the owl nods now and then, as their Scene's sounds play, only while its Purpose shows.
+  function answer() {
+    if (!rm.matches && onScreen && !document.hidden) {
+      const i = Math.random() < 0.5 ? 0 : 2;
+      const node = sets[i]?.querySelector(".ev");
+      if (node && life.weights[i] > 0.5) { node.classList.remove("on"); void node.getBoundingClientRect(); node.classList.add("on"); }
+    }
+    setTimeout(answer, 4000 + Math.random() * 6000);
+  }
+  setTimeout(answer, 2500);
+  if (rm.matches) renderReduced(performance.now());
+  plan();
+})();
+</script>
+</body>
+</html>
