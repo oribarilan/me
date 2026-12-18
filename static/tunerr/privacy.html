@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tunerr privacy policy</title>
+<meta name="description" content="Tunerr collects nothing and makes no network connections. The privacy policy of Tunerr for Mac.">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #fffaf0;
+    --text: #2b2622;
+    --muted: #6b625a;
+    --rule: #e6dccb;
+    --link: #2e5c45;
+    --focus: #2c69ad;
+    --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171d33;
+      --text: #f4efe4;
+      --muted: #b4b2c2;
+      --rule: #2d3553;
+      --link: #ffd58a;
+      --focus: #ffd58a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 var(--sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--link); text-underline-offset: 0.15em; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right)); }
+  .home { display: inline-block; margin: 1.5rem 0 0; font: 600 1.25rem/1.2 var(--serif); text-decoration: none; }
+  h1 { font: 600 clamp(2rem, 6vw, 2.6rem)/1.1 var(--serif); margin: 2rem 0 0.4rem; letter-spacing: -0.01em; }
+  h2 { font: 600 1.3rem/1.3 var(--serif); margin: 2rem 0 0.4rem; }
+  p { margin: 0 0 0.85rem; max-width: 65ch; }
+  .date { color: var(--muted); font-size: 0.95rem; }
+  footer { margin-top: 2.5rem; padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <a class="home" href="index.html">Tunerr</a>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated 2026-12-09</p>
+  <p>This policy is about Tunerr for Mac from the Mac App Store.</p>
+
+  <h2>What Tunerr collects</h2>
+  <p>Nothing. Tunerr has no account, no analytics, no ads and no tracking. It sends no information about you or your Mac to me or to anyone else.</p>
+
+  <h2>No network access</h2>
+  <p>The Mac App Store version of Tunerr makes no network connections. Every sound is inside the app, so it works the same with Wi-Fi off. The links on the Credits page open in your own web browser. Your browser makes that connection, not Tunerr.</p>
+
+  <h2>What Tunerr reads on your Mac, and why</h2>
+  <p>Tunerr can get quieter while another app plays sound, such as a video or a call. This is called Duck under other audio, and it is on unless you change it.</p>
+  <p>macOS doesn't tell an app when another app starts playing sound. So while a Scene plays, Tunerr asks macOS once a second for the list of programs that use audio, and checks whether any of them is playing sound right now. That yes or no is all it reads. It cannot hear the other sound, it doesn't use the microphone, and it records, stores and sends nothing about other apps.</p>
+  <p>You can choose Play alongside in Settings, General, Other audio. Then Tunerr keeps its own level whatever else plays.</p>
+
+  <h2>What stays on your Mac</h2>
+  <p>Tunerr remembers your settings and your changes to each Scene, such as the last Scene you played, your Purpose and your Tune levels. It keeps them on your Mac, and Tunerr never sends them anywhere. Like any audio app, Tunerr gives macOS the name of the playing Scene, so it can show it in Now Playing and the play/pause key works.</p>
+
+  <h2>Questions</h2>
+  <p><a href="https://github.com/oribarilan/tunerr-support/issues/new">Open an issue on GitHub</a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="index.html">Home</a>
+  </div>
+</footer>
+
+</body>
+</html>
