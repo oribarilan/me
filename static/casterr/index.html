@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casterr: Podcasts, not homework.</title>
+<meta name="description" content="Casterr is a guilt-free, private podcast app for iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Casterr: Podcasts, not homework.">
+<meta property="og:description" content="Casterr is a guilt-free, private podcast app for iPhone.">
+<meta property="og:url" content="https://www.oribi.sh/casterr/">
+<meta property="og:image" content="https://www.oribi.sh/casterr/images/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Casterr app icon, with the words Casterr and Podcasts, not homework.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFF4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #FFF4EC;
+    --card: #FFFFFF;
+    --text: #2A1A12;
+    --muted: #6B5446;
+    --accent: #C2410C;
+    --button: #FF5A1F;
+    --on-button: #3A1405;
+    --line: rgba(58, 20, 5, 0.12);
+    --shadow: 0 12px 32px rgba(58, 20, 5, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17110E;
+      --card: #241A15;
+      --text: #FFF4EC;
+      --muted: #D4C1B5;
+      --accent: #FF8A5C;
+      --button: #FF7A45;
+      --on-button: #3A1405;
+      --line: rgba(255, 244, 236, 0.12);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 0 20px;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.5 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main, footer { max-width: 820px; margin: 0 auto; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  .hero { text-align: center; padding: 56px 0 56px; }
+  .hero img { width: 128px; margin: 0 auto 20px; filter: drop-shadow(var(--shadow)); }
+  h1 { font-size: 3rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .tagline { font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .subline { font-size: 1.15rem; color: var(--muted); margin: 4px 0 28px; }
+  .store { display: inline-block; }
+  .hero .store img { display: block; width: 162px; height: 54px; margin: 0; filter: none; }
+
+  .teaser {
+    display: block;
+    width: min(340px, 100%);
+    aspect-ratio: 9 / 16;
+    height: auto;
+    margin: 36px auto 0;
+    border-radius: 28px;
+    background: #FFF4EC;
+    box-shadow: var(--shadow);
+  }
+
+  h2 { font-size: 1.75rem; text-align: center; margin: 72px 0 24px; }
+  .vs { width: 100%; max-width: 720px; margin: 0 auto; border-collapse: collapse; font-size: 1.05rem; }
+  .vs th { text-align: left; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 0 16px 10px; }
+  .vs td { width: 50%; padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .vs td:first-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--accent); }
+  .vs td:last-child { font-weight: 600; }
+  .also { max-width: 620px; margin: 24px auto 0; text-align: center; color: var(--muted); }
+
+  footer {
+    margin-top: 72px;
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 40px 0 32px; }
+    .hero img { width: 104px; }
+    h1 { font-size: 2.4rem; }
+    .tagline { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="images/icon.png" width="128" height="128" alt="Casterr's app icon, a cassette tape with eyes">
+    <h1>Casterr</h1>
+    <p class="tagline">Podcasts, not homework.</p>
+    <p class="subline">Guilt-free and private.</p>
+    <a class="store" href="https://apps.apple.com/app/casterr-podcasts/id6838503257">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="images/app-store-badge-dark.svg">
+        <img src="images/app-store-badge.svg" width="162" height="54" alt="Download on the App Store">
+      </picture>
+    </a>
+    <video class="teaser" src="videos/casterr-teaser.mp4" poster="images/teaser-poster.jpg" width="720" height="1280" muted loop playsinline controls preload="metadata" aria-label="A 45-second Casterr teaser: the Casterr title card, then swipe an Inbox episode to the Queue or let it leave on its own, then speed, voice boost, a jump to the next chapter from the chapter list, and notes that write themselves, with no account, no ads and no tracking"></video>
+    <script>
+      // Play the teaser on its own only when the listener allows motion.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const teaser = document.querySelector(".teaser");
+        teaser.autoplay = true;
+        teaser.play().catch(() => {});
+      }
+    </script>
+  </header>
+
+  <h2>What it does</h2>
+  <table class="vs">
+    <tr><th scope="col">Homework</th><th scope="col">Casterr</th></tr>
+    <tr><td>A badge that counts 52 unplayed episodes.</td><td>Episodes you pass on leave on their own.</td></tr>
+    <tr><td>Every new episode lands in one pile.</td><td>Shows you love go to your Queue. The rest wait in your Inbox.</td></tr>
+    <tr><td>Scrub back to find your place.</td><td>Easy Resume picks up at a pause between words: right where you left off after a quick pause, a few words back after a break.</td></tr>
+    <tr><td>Pause to type a note.</td><td>Tap Bookmark. Casterr writes the note.</td></tr>
+    <tr><td>Sign up, see ads, get tracked.</td><td>No account, no ads, no tracking, and no server between you and your shows.</td></tr>
+  </table>
+  <p class="also">Also: per-show speed, voice boost, chapters, a sleep timer, rules Casterr suggests from your habits, OPML import from any app, your own audio files, and clips you can share.</p>
+</main>
+
+<footer>
+  <nav>
+    <a href="privacy.html">Privacy</a>
+    <a href="support.html">Support</a>
+  </nav>
+</footer>
+</body>
+</html>
